@@ -1,0 +1,846 @@
+import React, { useState, useRef } from 'react';
+
+// === Иконки (SVG) ===
+const UserIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>;
+const PhoneIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>;
+const CarIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 16H9m10 0h3v-3.15a1 1 0 0 0-.84-.99L16 11l-2.7-3.6a2 2 0 0 0-1.6-.8H9.3a2 2 0 0 0-1.6.8L5 11l-5.16.86a1 1 0 0 0-.84.99V16h3m10 0a2 2 0 1 1-4 0m4 0a2 2 0 1 0-4 0m-10 0a2 2 0 1 1-4 0m4 0a2 2 0 1 0-4 0"></path></svg>;
+const PlusIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>;
+const CloseIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>;
+const CalendarIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>;
+const ClockIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>;
+const LogOutIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>;
+const ToolIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>;
+const MapPinIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>;
+const EditIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>;
+const TrashIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>;
+const BookIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>;
+const UsersIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>;
+const FileTextIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>;
+
+// === Исходные данные ===
+const initialUsers = [
+  { id: 'b1', login: 'boss', password: '123', name: 'Иван Шеф', role: 'boss', city: 'Москва', tools: '', avatar: 'https://api.dicebear.com/7.x/notionists/svg?seed=Boss', managerId: null },
+  { id: 'm1', login: 'anna', password: '123', name: 'Анна', role: 'manager', city: 'Москва', tools: '', avatar: 'https://api.dicebear.com/7.x/notionists/svg?seed=Anna', managerId: 'b1' },
+  { id: 'p1', login: 'yura', password: '123', name: 'Юра', role: 'podborshik', city: 'Москва', tools: 'Толщиномер Carsys, Лаунчер', avatar: 'https://api.dicebear.com/7.x/notionists/svg?seed=Yura', managerId: 'm1' },
+  { id: 'p2', login: 'nikita', password: '123', name: 'Никита', role: 'podborshik', city: 'Питер', tools: 'Эндоскоп', avatar: 'https://api.dicebear.com/7.x/notionists/svg?seed=Nikita', managerId: 'm1' },
+  { id: 'p3', login: 'kirill', password: '123', name: 'Кирилл', role: 'podborshik', city: 'Казань', tools: 'Толщиномер, Мультиметр', avatar: 'https://api.dicebear.com/7.x/notionists/svg?seed=Kirill', managerId: null },
+  { id: 'p4', login: 'oleg', password: '123', name: 'Олег', role: 'podborshik', city: 'Москва', tools: 'Эндоскоп, Толщиномер Carsys', avatar: 'https://api.dicebear.com/7.x/notionists/svg?seed=Oleg', managerId: null }
+];
+
+const initialRequests = [
+  { id: 1, status: "Ожидает", podborshikId: "p1", managerId: "m1", clientName: "Николай", phone: "8 (910) 018-88-08", date: "2026-06-22", time: "10:00", carBrand: "Nissan Almera G15 2013", need: "Сделать полную диагностику автомобиля.", notes: "Предоплата 50%", price: "7600" },
+  { id: 2, status: "В работе", podborshikId: "p4", managerId: null, clientName: "Алексей", phone: "8 (999) 111-22-33", date: "2026-06-23", time: "12:30", carBrand: "Kia Rio 2018", need: "Осмотр кузова и компьютерная диагностика", notes: "", price: "20000" }
+];
+
+const statuses = ["Ожидает", "В работе", "Завершил", "Ожидает выплаты партнеру", "КЛ думает. Позвонит сам", "Ждет звонка"];
+
+export default function App() {
+  const [users, setUsers] = useState(initialUsers);
+  const [requests, setRequests] = useState(initialRequests);
+  const [currentUser, setCurrentUser] = useState(null);
+  const [view, setView] = useState('login'); // 'login', 'app'
+  const [authError, setAuthError] = useState('');
+  
+  // Состояния для UI
+  const [activeTab, setActiveTab] = useState('requests'); // 'requests', 'podborshiki', 'knowledge'
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingRequest, setEditingRequest] = useState(null);
+  const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false);
+
+  // Профиль и сотрудники
+  const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
+  const [editingProfileUserId, setEditingProfileUserId] = useState(null);
+  const [isNewUserModalOpen, setIsNewUserModalOpen] = useState(false);
+  const [newUserError, setNewUserError] = useState('');
+  const [firingUserId, setFiringUserId] = useState(null);
+
+  // === Функции Авторизации ===
+  const handleLogin = (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const login = fd.get('login');
+    const password = fd.get('password');
+    
+    const user = users.find(u => u.login === login && u.password === password);
+    if (user) {
+      setCurrentUser(user);
+      setView('app');
+      setAuthError('');
+    } else {
+      setAuthError('Неверный логин или пароль');
+    }
+  };
+
+  const handleLogout = () => {
+    setCurrentUser(null);
+    setView('login');
+    setActiveTab('requests');
+  };
+
+  // === Управление сотрудниками ===
+  const handleCreateUser = (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const login = fd.get('login');
+    
+    if (users.find(u => u.login === login)) {
+        setNewUserError('Такой логин уже существует!');
+        return;
+    }
+
+    const newUser = {
+      id: 'u' + Date.now(),
+      login: login,
+      password: fd.get('password'),
+      name: fd.get('name'),
+      role: currentUser.role === 'boss' ? fd.get('role') : 'podborshik',
+      city: fd.get('city') || '',
+      tools: fd.get('tools') || '',
+      avatar: `https://api.dicebear.com/7.x/notionists/svg?seed=${fd.get('name')}`,
+      managerId: currentUser.role === 'manager' ? currentUser.id : null // Если создает менеджер, подборщик сразу за ним
+    };
+    setUsers([...users, newUser]);
+    setIsNewUserModalOpen(false);
+    setNewUserError('');
+  };
+
+  const handleFireUser = (userId) => {
+    setUsers(users.filter(u => u.id !== userId).map(u => {
+      // Если уволили менеджера, отвязываем его подборщиков
+      if (u.managerId === userId) return { ...u, managerId: null };
+      return u;
+    }));
+    setFiringUserId(null);
+  };
+
+  const handleAssignPodborshik = (podborshikId) => {
+    setUsers(users.map(u => u.id === podborshikId ? { ...u, managerId: currentUser.id } : u));
+  };
+
+  const handleUnassignPodborshik = (podborshikId) => {
+    setUsers(users.map(u => u.id === podborshikId ? { ...u, managerId: null } : u));
+  };
+
+  const openProfileEdit = (userId) => {
+    setEditingProfileUserId(userId);
+    setIsProfileModalOpen(true);
+  };
+
+  const handleSaveProfile = (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const updatedUser = {
+      name: fd.get('name'),
+      city: fd.get('city') || '',
+      tools: fd.get('tools') || ''
+    };
+    
+    const newAvatar = fd.get('avatar');
+    if (newAvatar && newAvatar.size > 0) {
+      updatedUser.avatar = URL.createObjectURL(newAvatar);
+    }
+
+    setUsers(users.map(u => u.id === editingProfileUserId ? { ...u, ...updatedUser } : u));
+    if (editingProfileUserId === currentUser.id) {
+      setCurrentUser(users.find(u => u.id === currentUser.id)); // Обновляем текущего юзера
+    }
+    setIsProfileModalOpen(false);
+  };
+
+  // === Функции заявок ===
+  const handleSaveRequest = (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const formData = Object.fromEntries(fd.entries());
+    const isManagement = currentUser.role === 'manager' || currentUser.role === 'boss';
+    
+    let finalData = {};
+    if (isManagement) {
+        // Определяем id подборщика и менеджера
+        let assignedPodborshikId = formData.podborshikId;
+        let assignedManagerId = currentUser.role === 'manager' ? currentUser.id : null;
+
+        if (assignedPodborshikId === 'self_manager') {
+            assignedPodborshikId = currentUser.id; // Менеджер едет сам
+            assignedManagerId = currentUser.id;
+        } else if (assignedPodborshikId && assignedPodborshikId !== 'unassigned') {
+            const pUser = users.find(u => u.id === assignedPodborshikId);
+            assignedManagerId = pUser?.managerId || (currentUser.role === 'manager' ? currentUser.id : null);
+        } else {
+            assignedPodborshikId = null;
+        }
+
+        finalData = { 
+            ...formData,
+            podborshikId: assignedPodborshikId,
+            managerId: assignedManagerId
+        };
+    } else {
+        // Подборщик
+        finalData = { 
+            ...editingRequest,
+            status: formData.status,
+            price: formData.price,
+            notes: formData.notes
+        };
+    }
+
+    if (editingRequest && editingRequest.id) {
+      setRequests(requests.map(r => r.id === editingRequest.id ? { ...r, ...finalData } : r));
+    } else {
+      setRequests([{ ...finalData, id: Date.now() }, ...requests]);
+    }
+    setIsModalOpen(false);
+    setIsDeleteConfirmOpen(false);
+  };
+
+  const handleDeleteRequest = () => {
+    if (editingRequest) {
+      setRequests(requests.filter(r => r.id !== editingRequest.id));
+      setIsModalOpen(false);
+      setIsDeleteConfirmOpen(false);
+    }
+  };
+
+  const openEditModal = (request) => {
+    setEditingRequest(request);
+    setIsModalOpen(true);
+    setIsDeleteConfirmOpen(false);
+  };
+
+  const openNewModal = () => {
+    setEditingRequest(null);
+    setIsModalOpen(true);
+    setIsDeleteConfirmOpen(false);
+  };
+
+  // === Экраны Авторизации ===
+  if (view === 'login') {
+    return (
+      <div className="h-[100dvh] w-full bg-slate-100 flex items-center justify-center p-4">
+        <div className="bg-white p-8 rounded-3xl shadow-xl w-full max-w-sm relative overflow-hidden">
+          <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-indigo-500 to-purple-500"></div>
+          <h1 className="text-2xl font-black text-center mb-6 text-slate-800">Вход в CRM</h1>
+          
+          {authError && (
+            <div className="mb-4 p-3 bg-red-50 text-red-600 text-sm font-bold rounded-xl border border-red-200 text-center animate-slide-up">
+              {authError}
+            </div>
+          )}
+
+          <form onSubmit={handleLogin} className="space-y-4">
+            <div>
+              <label className="text-xs font-bold text-gray-500 ml-1">Логин</label>
+              <input name="login" required className="w-full p-3 mt-1 rounded-xl bg-slate-50 border border-slate-200 outline-none focus:border-indigo-500 focus:bg-white transition-colors" placeholder="Введите логин" />
+            </div>
+            <div>
+              <label className="text-xs font-bold text-gray-500 ml-1">Пароль</label>
+              <input type="password" name="password" required className="w-full p-3 mt-1 rounded-xl bg-slate-50 border border-slate-200 outline-none focus:border-indigo-500 focus:bg-white transition-colors" placeholder="Введите пароль" />
+            </div>
+            <button type="submit" className="w-full py-3 bg-indigo-600 text-white font-bold rounded-xl hover:bg-indigo-700 transition-all mt-2 shadow-lg shadow-indigo-200 active:scale-95">
+              Войти
+            </button>
+          </form>
+        </div>
+      </div>
+    );
+  }
+
+  // === Основной экран (App) ===
+  const isBoss = currentUser.role === 'boss';
+  const isManager = currentUser.role === 'manager';
+  const isManagement = isBoss || isManager;
+  const isPodborshik = currentUser.role === 'podborshik';
+  
+  // Фильтрация заявок
+  let displayRequests = [];
+  if (isBoss) {
+      displayRequests = requests;
+  } else if (isManager) {
+      // Менеджер видит свои заявки и заявки своих подборщиков
+      const myPodborshiksIds = users.filter(u => u.managerId === currentUser.id).map(u => u.id);
+      displayRequests = requests.filter(r => r.managerId === currentUser.id || r.podborshikId === currentUser.id || myPodborshiksIds.includes(r.podborshikId));
+  } else {
+      // Подборщик видит только свои
+      displayRequests = requests.filter(r => r.podborshikId === currentUser.id);
+  }
+
+  // Вычисляем показатели
+  const totalRevenue = displayRequests.reduce((sum, req) => sum + (Number(req.price) || 0), 0);
+  const avgCheck = displayRequests.length > 0 ? Math.round(totalRevenue / displayRequests.length) : 0;
+  const mastersSalary = Math.round(totalRevenue / 2);
+
+  const getStatusColor = (status) => {
+    switch (status) {
+      case 'Ожидает': return 'bg-gray-100 text-gray-800 border-gray-200';
+      case 'В работе': return 'bg-blue-100 text-blue-800 border-blue-200';
+      case 'Завершил': return 'bg-green-100 text-green-800 border-green-200';
+      case 'Ожидает выплаты партнеру': return 'bg-yellow-100 text-yellow-800 border-yellow-200';
+      case 'КЛ думает. Позвонит сам': return 'bg-purple-100 text-purple-800 border-purple-200';
+      case 'Ждет звонка': return 'bg-orange-100 text-orange-800 border-orange-200';
+      default: return 'bg-gray-100 text-gray-800 border-gray-200';
+    }
+  };
+
+  const RequestCard = ({ req }) => {
+    const podborshik = users.find(u => u.id === req.podborshikId);
+    const manager = users.find(u => u.id === req.managerId);
+    
+    return (
+      <div 
+        className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 mb-4 cursor-pointer hover:shadow-md transition-all duration-200 relative overflow-hidden"
+        onClick={() => openEditModal(req)}
+      >
+        <div className="flex justify-between items-start mb-3">
+          <span className={`px-3 py-1 rounded-full text-xs font-semibold border ${getStatusColor(req.status)}`}>
+            {req.status}
+          </span>
+          <div className="flex flex-col items-end">
+            <span className="text-xs text-indigo-700 font-bold bg-indigo-50 px-2.5 py-1 rounded-md border border-indigo-100">
+              Подборщик: {podborshik?.name || 'Не назначен'}
+            </span>
+            {podborshik?.city && (
+              <span className="text-[10px] text-slate-400 mt-1 flex items-center gap-0.5"><MapPinIcon /> {podborshik.city}</span>
+            )}
+            {isBoss && manager && (
+              <span className="text-[10px] text-orange-500 mt-0.5 font-semibold">Менеджер: {manager.name}</span>
+            )}
+          </div>
+        </div>
+        
+        <div className="flex items-center gap-3 mb-3">
+          <div className="bg-slate-100 p-2.5 rounded-xl text-slate-700">
+            <CarIcon />
+          </div>
+          <h3 className="text-lg font-bold text-gray-800 leading-tight">{req.carBrand}</h3>
+        </div>
+
+        <div className="flex gap-4 mb-4 ml-[52px] text-xs font-medium text-gray-500">
+          <div className="flex items-center gap-1"><CalendarIcon /> {req.date}</div>
+          <div className="flex items-center gap-1"><ClockIcon /> {req.time}</div>
+        </div>
+        
+        <div className="space-y-2 bg-gray-50 p-3 rounded-xl border border-gray-100 mb-3">
+          <div className="flex items-center gap-3 text-gray-700 text-sm">
+            <div className="text-gray-400"><UserIcon /></div>
+            <span className="font-semibold">{req.clientName}</span>
+          </div>
+          <div className="flex items-center gap-3 text-gray-700 text-sm">
+            <div className="text-gray-400"><PhoneIcon /></div>
+            <span>{req.phone}</span>
+          </div>
+        </div>
+
+        <div className="flex justify-between items-end mt-2 pt-3 border-t border-gray-100">
+          <div>{req.notes && <span className="text-xs text-orange-500 font-medium">Есть примечание</span>}</div>
+          <p className="text-emerald-600 font-black text-lg">{req.price} ₽</p>
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <div className="h-[100dvh] w-full bg-slate-100 flex justify-center font-sans overflow-hidden">
+      <div className="w-full max-w-md bg-slate-50 relative shadow-2xl flex flex-col h-full">
+        
+        {/* Шапка с профилем */}
+        <header className="flex-none bg-slate-900 text-white p-5 pt-8 z-20 shadow-lg relative">
+          <div className="flex justify-between items-start mb-4">
+            <div 
+              className="flex items-center gap-3 cursor-pointer group" 
+              onClick={() => openProfileEdit(currentUser.id)}
+            >
+              <div className="relative">
+                <img src={currentUser.avatar} alt="avatar" className="w-12 h-12 rounded-full bg-slate-800 border-2 border-indigo-500 object-cover" />
+                <div className="absolute inset-0 bg-black/40 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                  <EditIcon />
+                </div>
+              </div>
+              <div>
+                <h2 className="font-bold text-lg leading-tight flex items-center gap-1">
+                  {currentUser.name} 
+                  <span className="opacity-0 group-hover:opacity-100 transition-opacity text-slate-400"><EditIcon /></span>
+                </h2>
+                <div className="text-xs text-indigo-300 font-medium">
+                  {isBoss ? '👑 Шеф' : isManager ? '👔 Менеджер' : '🔧 Подборщик'}
+                  {currentUser.city && ` • ${currentUser.city}`}
+                </div>
+              </div>
+            </div>
+            <button onClick={handleLogout} className="p-2 bg-slate-800 rounded-full text-slate-400 hover:text-white hover:bg-slate-700 transition-colors">
+              <LogOutIcon />
+            </button>
+          </div>
+
+          {/* Инфо для подборщика */}
+          {isPodborshik && (
+            <div className="space-y-2 mt-2">
+              {currentUser.managerId && (
+                <div className="text-xs text-orange-300 bg-orange-900/30 px-3 py-1.5 rounded-lg border border-orange-800/50 inline-block font-semibold">
+                  Ваш менеджер: {users.find(u => u.id === currentUser.managerId)?.name}
+                </div>
+              )}
+              {currentUser.tools && (
+                <div className="bg-slate-800/50 p-2.5 rounded-xl flex items-start gap-2 text-xs text-slate-300">
+                  <div className="mt-0.5"><ToolIcon /></div>
+                  <span><strong>Инструменты:</strong> {currentUser.tools}</span>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Статистика для руководства */}
+          {isManagement && activeTab === 'requests' && (
+             <div className="mt-4 grid grid-cols-3 gap-2 text-center animate-slide-up">
+               <div className="bg-slate-800/50 p-2 rounded-xl">
+                 <div className="text-xs text-slate-400 mb-1">Выручка</div>
+                 <div className="text-sm font-bold text-emerald-400">{totalRevenue}₽</div>
+               </div>
+               <div className="bg-slate-800/50 p-2 rounded-xl">
+                 <div className="text-xs text-slate-400 mb-1">ЗП Мастеров</div>
+                 <div className="text-sm font-bold text-orange-400">{mastersSalary}₽</div>
+               </div>
+               <div className="bg-slate-800/50 p-2 rounded-xl">
+                 <div className="text-xs text-slate-400 mb-1">Ср. чек</div>
+                 <div className="text-sm font-bold text-indigo-300">{avgCheck}₽</div>
+               </div>
+             </div>
+          )}
+        </header>
+
+        {/* ОСНОВНОЙ КОНТЕНТ */}
+        <main className="flex-1 overflow-y-auto p-4 relative bg-slate-50 pb-6">
+          
+          {/* Вкладка: Заявки */}
+          {activeTab === 'requests' && (
+            <div className="animate-slide-up">
+              <div className="mb-4 flex justify-between items-end">
+                <h2 className="text-lg font-bold text-slate-700">
+                  {isBoss ? 'Все заявки' : isManager ? 'Заявки отдела' : 'Мои задачи'}
+                </h2>
+                <span className="text-slate-500 text-xs font-bold bg-slate-200 px-2 py-1 rounded-lg">
+                  Всего: {displayRequests.length}
+                </span>
+              </div>
+
+              {displayRequests.length === 0 ? (
+                <div className="text-center text-slate-400 py-10">Нет активных заявок</div>
+              ) : (
+                <div className="space-y-4">
+                  {displayRequests.map(req => <RequestCard key={req.id} req={req} />)}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Вкладка: Подборщики (Для менеджера и шефа) */}
+          {activeTab === 'podborshiki' && isManagement && (
+            <div className="space-y-4 animate-slide-up pb-8">
+              <div className="mb-4 flex justify-between items-center">
+                <div>
+                  <h2 className="text-2xl font-black text-slate-800">{isBoss ? 'Сотрудники' : 'Подборщики'}</h2>
+                  <p className="text-sm text-slate-500">{isBoss ? 'Управление сотрудниками' : 'Назначайте специалистов за собой'}</p>
+                </div>
+                <button 
+                  onClick={() => {setNewUserError(''); setIsNewUserModalOpen(true);}}
+                  className="bg-indigo-600 text-white px-3 py-2 rounded-xl text-xs font-bold shadow-md hover:bg-indigo-700 transition-all flex items-center gap-1"
+                >
+                  <PlusIcon /> Создать
+                </button>
+              </div>
+
+              {users.filter(u => u.role !== 'boss' && u.id !== currentUser.id).map(emp => {
+                if (!isBoss && emp.role === 'manager') return null; // Менеджер видит только подборщиков
+                
+                const isMyPodborshik = emp.managerId === currentUser.id;
+                const isAssignedToOther = emp.managerId && !isMyPodborshik;
+                const otherManager = isAssignedToOther ? users.find(u => u.id === emp.managerId)?.name : null;
+
+                return (
+                  <div key={emp.id} className={`bg-white rounded-2xl p-4 shadow-sm border relative overflow-hidden ${isMyPodborshik ? 'border-indigo-300' : 'border-gray-100'}`}>
+                    {isMyPodborshik && <div className="absolute top-0 left-0 w-1 h-full bg-indigo-500"></div>}
+                    <div className="flex justify-between items-start">
+                      <div className="flex items-center gap-3">
+                        <img src={emp.avatar} alt="ava" className="w-10 h-10 rounded-full border border-gray-200 object-cover cursor-pointer" onClick={() => isBoss && openProfileEdit(emp.id)} />
+                        <div>
+                          <div className="font-bold text-gray-800 flex items-center gap-1">
+                            {emp.name} {isBoss && <button onClick={() => openProfileEdit(emp.id)} className="text-gray-400 hover:text-indigo-500"><EditIcon /></button>}
+                          </div>
+                          <div className="text-xs text-gray-500">
+                            {emp.role === 'manager' ? 'Менеджер' : 'Подборщик'} {emp.city && ` • ${emp.city}`}
+                          </div>
+                        </div>
+                      </div>
+                      
+                      {/* Управление сотрудником */}
+                      {firingUserId === emp.id ? (
+                         <div className="flex flex-col gap-1 items-end">
+                           <span className="text-[10px] text-red-500 font-bold">Точно уволить?</span>
+                           <div className="flex gap-1">
+                             <button onClick={() => handleFireUser(emp.id)} className="px-2 py-1 bg-red-500 text-white text-xs rounded-md font-bold">Да</button>
+                             <button onClick={() => setFiringUserId(null)} className="px-2 py-1 bg-gray-200 text-gray-700 text-xs rounded-md font-bold">Нет</button>
+                           </div>
+                         </div>
+                      ) : (
+                         <button onClick={() => setFiringUserId(emp.id)} className="text-red-300 hover:text-red-500 p-1">
+                           <TrashIcon />
+                         </button>
+                      )}
+                    </div>
+                    
+                    {emp.role === 'podborshik' && (
+                      <div className="mt-3 text-xs flex justify-between items-end border-t border-gray-50 pt-3">
+                        <div className="text-gray-500 flex-1">
+                           {isMyPodborshik ? (
+                             <span className="text-indigo-600 font-bold bg-indigo-50 px-2 py-1 rounded">✅ В вашей команде</span>
+                           ) : isAssignedToOther ? (
+                             <span className="text-orange-600 bg-orange-50 px-2 py-1 rounded">Закреплен за: {otherManager}</span>
+                           ) : (
+                             <span className="text-emerald-600 font-bold bg-emerald-50 px-2 py-1 rounded">Свободен</span>
+                           )}
+                        </div>
+                        
+                        {/* Кнопки привязки */}
+                        <div className="ml-2">
+                           {isMyPodborshik ? (
+                             <button onClick={() => handleUnassignPodborshik(emp.id)} className="px-3 py-1 bg-slate-100 text-slate-600 rounded-lg hover:bg-slate-200 font-semibold transition-colors">Открепить</button>
+                           ) : isBoss ? (
+                             null
+                           ) : (
+                             <button onClick={() => handleAssignPodborshik(emp.id)} className="px-3 py-1 bg-indigo-100 text-indigo-700 rounded-lg hover:bg-indigo-200 font-semibold transition-colors">Взять себе</button>
+                           )}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {/* Вкладка: База знаний (Для менеджера и шефа) */}
+          {activeTab === 'knowledge' && isManagement && (
+            <div className="space-y-4 animate-slide-up pb-8">
+              <h2 className="text-2xl font-black text-slate-800 mb-2">База знаний</h2>
+              <p className="text-sm text-slate-500 mb-4">Цены и регламенты услуг</p>
+
+              <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 mb-4 border-l-4 border-l-indigo-500">
+                <h3 className="font-bold text-indigo-900 mb-3 text-lg flex items-center gap-2"><FileTextIcon /> Основные услуги</h3>
+                <div className="space-y-4 text-sm">
+                  <div className="border-b border-gray-100 pb-3">
+                    <div className="font-bold text-gray-800">Выездная диагностика (осмотр) 1 авто</div>
+                    <div className="text-emerald-600 font-bold mb-1">От 2 500 – 7 000 руб.</div>
+                    <div className="text-gray-500 text-xs">Проверка технического состояния, кузова, салона, ходовой части, компьютерная диагностика.</div>
+                  </div>
+                  <div className="border-b border-gray-100 pb-3">
+                    <div className="font-bold text-gray-800">Автоэксперт на день (сопровождение)</div>
+                    <div className="text-emerald-600 font-bold mb-1">От 8 000 – 20 000 руб.</div>
+                    <div className="text-gray-500 text-xs">Специалист сопровождает клиента при просмотре нескольких машин в течение дня.</div>
+                  </div>
+                  <div className="border-b border-gray-100 pb-3">
+                    <div className="font-bold text-gray-800">Юридическая проверка автомобиля</div>
+                    <div className="text-emerald-600 font-bold mb-1">От 1 500 – 4 000 руб.</div>
+                    <div className="text-gray-500 text-xs">Проверка по базам ГИБДД: угон, арест, залог, ДТП, ограничения.</div>
+                  </div>
+                  <div>
+                    <div className="font-bold text-gray-800">Полный фото-видео-отчёт (для иногородних)</div>
+                    <div className="text-emerald-600 font-bold mb-1">От 3 000 – 6 000 руб.</div>
+                    <div className="text-gray-500 text-xs">Детальный отчёт по осмотру авто с фото и видео, без личного присутствия клиента.</div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 border-l-4 border-l-emerald-500">
+                <h3 className="font-bold text-emerald-900 mb-3 text-lg flex items-center gap-2"><CarIcon /> Подбор «под ключ»</h3>
+                <div className="space-y-4 text-sm">
+                  <div className="border-b border-gray-100 pb-3">
+                    <div className="font-bold text-gray-800">До 1 млн руб. (бюджетные)</div>
+                    <div className="text-emerald-600 font-bold mb-1">15 000 – 25 000 руб.</div>
+                    <div className="text-gray-500 text-xs">Полный поиск, проверка, переговоры, сопровождение сделки.</div>
+                  </div>
+                  <div className="border-b border-gray-100 pb-3">
+                    <div className="font-bold text-gray-800">1 – 3 млн руб. (средний класс)</div>
+                    <div className="text-emerald-600 font-bold mb-1">25 000 – 40 000 руб.</div>
+                    <div className="text-gray-500 text-xs">Цена зависит от сложности и количества просмотренных вариантов.</div>
+                  </div>
+                  <div>
+                    <div className="font-bold text-gray-800">От 3 млн руб. (премиум)</div>
+                    <div className="text-emerald-600 font-bold mb-1">от 50 000 руб.</div>
+                    <div className="text-gray-500 text-xs">Индивидуальный подход, углублённая диагностика.</div>
+                  </div>
+                </div>
+                <div className="mt-4 p-3 bg-emerald-50 rounded-xl text-xs text-emerald-800 border border-emerald-100">
+                  <strong>В стоимость входит:</strong> поиск вариантов (3–7 дней), первичный отбор, выездные осмотры, компьютерная диагностика, тест-драйв, проверка документов, переговоры и сопровождение сделки.
+                </div>
+              </div>
+            </div>
+          )}
+        </main>
+
+        {/* Плавающая кнопка создания заявки */}
+        {isManagement && activeTab === 'requests' && (
+          <button 
+            onClick={openNewModal}
+            className="absolute bottom-20 right-6 bg-indigo-600 text-white p-4 rounded-2xl shadow-xl shadow-indigo-500/40 hover:bg-indigo-700 active:scale-95 transition-all z-40"
+          >
+            <PlusIcon />
+          </button>
+        )}
+
+        {/* Нижняя навигация для руководства */}
+        {isManagement && (
+          <nav className="flex-none bg-white border-t border-gray-200 pb-safe z-30">
+            <div className="flex justify-around items-center p-2 max-w-md mx-auto">
+              <button 
+                onClick={() => setActiveTab('requests')}
+                className={`flex flex-col items-center p-2 w-full rounded-xl transition-colors ${activeTab === 'requests' ? 'text-indigo-600 bg-indigo-50' : 'text-gray-400 hover:bg-gray-50'}`}
+              >
+                <FileTextIcon />
+                <span className="text-[10px] font-bold mt-1">Заявки</span>
+              </button>
+              <button 
+                onClick={() => setActiveTab('podborshiki')}
+                className={`flex flex-col items-center p-2 w-full rounded-xl transition-colors ${activeTab === 'podborshiki' ? 'text-indigo-600 bg-indigo-50' : 'text-gray-400 hover:bg-gray-50'}`}
+              >
+                <UsersIcon />
+                <span className="text-[10px] font-bold mt-1">Сотрудники</span>
+              </button>
+              <button 
+                onClick={() => setActiveTab('knowledge')}
+                className={`flex flex-col items-center p-2 w-full rounded-xl transition-colors ${activeTab === 'knowledge' ? 'text-indigo-600 bg-indigo-50' : 'text-gray-400 hover:bg-gray-50'}`}
+              >
+                <BookIcon />
+                <span className="text-[10px] font-bold mt-1">База знаний</span>
+              </button>
+            </div>
+          </nav>
+        )}
+
+        {/* Модальное окно редактирования профиля */}
+        {isProfileModalOpen && (
+          <div className="fixed inset-0 z-[60] flex justify-center items-end sm:items-center bg-slate-900/60 backdrop-blur-sm">
+            <div className="bg-slate-50 w-full max-w-md h-auto sm:max-h-[90vh] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col animate-slide-up pb-safe">
+              <div className="flex justify-between items-center p-5 border-b border-gray-200 bg-white rounded-t-3xl">
+                <h3 className="text-xl font-bold text-slate-800">Редактирование профиля</h3>
+                <button onClick={() => setIsProfileModalOpen(false)} className="bg-slate-100 p-2 rounded-full text-slate-500 hover:bg-slate-200">
+                  <CloseIcon />
+                </button>
+              </div>
+              <div className="p-5 overflow-y-auto">
+                <form id="profile-form" onSubmit={handleSaveProfile} className="space-y-4">
+                  <div>
+                    <label className="text-xs font-bold text-gray-500 ml-1 block mb-2">Фото (Загрузите с устройства)</label>
+                    <input type="file" name="avatar" accept="image/*" className="w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100" />
+                  </div>
+                  <div>
+                    <label className="text-xs font-bold text-gray-500 ml-1">ФИО</label>
+                    <input name="name" defaultValue={users.find(u => u.id === editingProfileUserId)?.name} required className="w-full p-3 mt-1 rounded-xl bg-white border border-slate-200 outline-none focus:border-indigo-500" />
+                  </div>
+                  <div>
+                    <label className="text-xs font-bold text-gray-500 ml-1">Город</label>
+                    <input name="city" defaultValue={users.find(u => u.id === editingProfileUserId)?.city} className="w-full p-3 mt-1 rounded-xl bg-white border border-slate-200 outline-none focus:border-indigo-500" placeholder="Ваш город" />
+                  </div>
+                  {users.find(u => u.id === editingProfileUserId)?.role !== 'boss' && (
+                    <div>
+                      <label className="text-xs font-bold text-gray-500 ml-1">Инструменты</label>
+                      <input name="tools" defaultValue={users.find(u => u.id === editingProfileUserId)?.tools} className="w-full p-3 mt-1 rounded-xl bg-white border border-slate-200 outline-none focus:border-indigo-500" placeholder="Напр. Эндоскоп" />
+                    </div>
+                  )}
+                </form>
+              </div>
+              <div className="p-4 bg-white border-t border-gray-100 sm:rounded-b-3xl">
+                <button type="submit" form="profile-form" className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 px-4 rounded-2xl shadow-lg active:scale-95 transition-all">
+                  Сохранить изменения
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Модальное окно создания сотрудника */}
+        {isNewUserModalOpen && (
+          <div className="fixed inset-0 z-[60] flex justify-center items-end sm:items-center bg-slate-900/60 backdrop-blur-sm">
+            <div className="bg-slate-50 w-full max-w-md h-[90vh] sm:h-auto sm:max-h-[90vh] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col animate-slide-up pb-safe">
+              
+              <div className="flex justify-between items-center p-5 border-b border-gray-200 bg-white rounded-t-3xl">
+                <h3 className="text-xl font-bold text-slate-800">Новый сотрудник</h3>
+                <button onClick={() => setIsNewUserModalOpen(false)} className="bg-slate-100 p-2 rounded-full text-slate-500 hover:bg-slate-200">
+                  <CloseIcon />
+                </button>
+              </div>
+
+              <div className="flex-1 overflow-y-auto p-5">
+                {newUserError && <div className="mb-4 p-3 bg-red-50 text-red-600 text-sm font-bold rounded-xl border border-red-200 text-center animate-slide-up">{newUserError}</div>}
+                
+                <form id="create-user-form" onSubmit={handleCreateUser} className="space-y-4">
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="text-xs font-bold text-gray-500 ml-1">Логин</label>
+                      <input name="login" required className="w-full p-3 mt-1 rounded-xl bg-white border border-slate-200 outline-none focus:border-indigo-500" placeholder="Логин" />
+                    </div>
+                    <div>
+                      <label className="text-xs font-bold text-gray-500 ml-1">Пароль</label>
+                      <input type="text" name="password" required className="w-full p-3 mt-1 rounded-xl bg-white border border-slate-200 outline-none focus:border-indigo-500" placeholder="Пароль" />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="text-xs font-bold text-gray-500 ml-1">ФИО</label>
+                    <input name="name" required className="w-full p-3 mt-1 rounded-xl bg-white border border-slate-200 outline-none focus:border-indigo-500" placeholder="Иван Иванов" />
+                  </div>
+                  
+                  {isBoss && (
+                    <div>
+                      <label className="text-xs font-bold text-gray-500 ml-1">Роль</label>
+                      <select name="role" required className="w-full p-3 mt-1 rounded-xl bg-white border border-slate-200 outline-none focus:border-indigo-500">
+                        <option value="podborshik">Подборщик</option>
+                        <option value="manager">Менеджер</option>
+                      </select>
+                    </div>
+                  )}
+
+                  <div>
+                    <label className="text-xs font-bold text-gray-500 ml-1">Город</label>
+                    <input name="city" required className="w-full p-3 mt-1 rounded-xl bg-white border border-slate-200 outline-none focus:border-indigo-500" placeholder="Напр. Москва" />
+                  </div>
+                  <div>
+                    <label className="text-xs font-bold text-gray-500 ml-1">Инструменты (если подборщик)</label>
+                    <input name="tools" className="w-full p-3 mt-1 rounded-xl bg-white border border-slate-200 outline-none focus:border-indigo-500" placeholder="Напр. Эндоскоп" />
+                  </div>
+                </form>
+              </div>
+
+              <div className="p-4 bg-white border-t border-gray-100 sm:rounded-b-3xl">
+                <button type="submit" form="create-user-form" className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 px-4 rounded-2xl shadow-lg active:scale-95 transition-all">
+                  Создать аккаунт
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Модальное окно заявки */}
+        {isModalOpen && (
+          <div className="fixed inset-0 z-[60] flex justify-center items-end sm:items-center bg-slate-900/60 backdrop-blur-sm">
+            <div className="bg-slate-50 w-full max-w-md h-[95vh] sm:h-auto sm:max-h-[90vh] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col animate-slide-up pb-safe">
+              
+              <div className="flex justify-between items-center p-5 border-b border-gray-200 bg-white rounded-t-3xl">
+                <h3 className="text-xl font-bold text-slate-800">
+                  {editingRequest ? `Заявка №${editingRequest.id}` : 'Новая заявка'}
+                </h3>
+                <button onClick={() => setIsModalOpen(false)} className="bg-slate-100 p-2 rounded-full text-slate-500 hover:bg-slate-200">
+                  <CloseIcon />
+                </button>
+              </div>
+
+              <div className="flex-1 overflow-y-auto p-5">
+                {!isManagement && editingRequest && (
+                  <div className="bg-orange-50 border border-orange-200 text-orange-800 text-xs p-3 rounded-xl mb-4 font-medium">
+                    Доступно изменение только статуса, чека и примечания.
+                  </div>
+                )}
+
+                <form id="request-form" onSubmit={handleSaveRequest} className="space-y-5">
+                  
+                  <div className={`grid grid-cols-2 gap-3 p-4 rounded-2xl border shadow-sm ${isManagement ? 'bg-white border-gray-100' : 'bg-gray-50 border-gray-200'}`}>
+                    <div className="col-span-2">
+                      <label className="text-xs font-bold text-gray-500 ml-1">Марка авто</label>
+                      <input name="carBrand" defaultValue={editingRequest?.carBrand} required className="w-full p-3 mt-1 rounded-xl bg-slate-50 border border-slate-200 outline-none focus:border-indigo-500 disabled:opacity-60 disabled:bg-gray-100" disabled={!isManagement} />
+                    </div>
+                    <div>
+                      <label className="text-xs font-bold text-gray-500 ml-1">Дата</label>
+                      <input type="date" name="date" defaultValue={editingRequest?.date} required className="w-full p-3 mt-1 rounded-xl bg-slate-50 border border-slate-200 outline-none focus:border-indigo-500 disabled:opacity-60 disabled:bg-gray-100" disabled={!isManagement} />
+                    </div>
+                    <div>
+                      <label className="text-xs font-bold text-gray-500 ml-1">Время</label>
+                      <input type="time" name="time" defaultValue={editingRequest?.time} required className="w-full p-3 mt-1 rounded-xl bg-slate-50 border border-slate-200 outline-none focus:border-indigo-500 disabled:opacity-60 disabled:bg-gray-100" disabled={!isManagement} />
+                    </div>
+                  </div>
+
+                  <div className={`p-4 rounded-2xl border shadow-sm space-y-3 ${isManagement ? 'bg-white border-gray-100' : 'bg-gray-50 border-gray-200'}`}>
+                    <div>
+                      <label className="text-xs font-bold text-gray-500 ml-1">Имя клиента</label>
+                      <input name="clientName" defaultValue={editingRequest?.clientName} required className="w-full p-3 mt-1 rounded-xl bg-slate-50 border border-slate-200 outline-none disabled:opacity-60 disabled:bg-gray-100" disabled={!isManagement} />
+                    </div>
+                    <div>
+                      <label className="text-xs font-bold text-gray-500 ml-1">Номер телефона</label>
+                      <input name="phone" defaultValue={editingRequest?.phone} required className="w-full p-3 mt-1 rounded-xl bg-slate-50 border border-slate-200 outline-none disabled:opacity-60 disabled:bg-gray-100" disabled={!isManagement} />
+                    </div>
+                    <div>
+                      <label className="text-xs font-bold text-gray-500 ml-1">Потребность</label>
+                      <textarea name="need" defaultValue={editingRequest?.need} className="w-full p-3 mt-1 rounded-xl bg-slate-50 border border-slate-200 outline-none min-h-[60px] disabled:opacity-60 disabled:bg-gray-100" disabled={!isManagement}></textarea>
+                    </div>
+                  </div>
+
+                  <div className="bg-indigo-50/50 p-4 rounded-2xl border border-indigo-100 shadow-sm space-y-3">
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label className="text-xs font-bold text-indigo-900 ml-1">Статус заявки</label>
+                        <select name="status" defaultValue={editingRequest?.status || 'Ожидает'} className="w-full p-3 mt-1 rounded-xl bg-white border border-indigo-200 focus:border-indigo-500 outline-none font-semibold text-indigo-900">
+                          {statuses.map(s => <option key={s} value={s}>{s}</option>)}
+                        </select>
+                      </div>
+                      <div>
+                        <label className="text-xs font-bold text-indigo-900 ml-1">Подборщик</label>
+                        {isManagement ? (
+                          <select name="podborshikId" defaultValue={editingRequest?.podborshikId || 'unassigned'} className="w-full p-3 mt-1 rounded-xl bg-white border border-indigo-200 outline-none text-sm">
+                            <option value="unassigned">Не назначен</option>
+                            {isManager && <option value="self_manager" className="font-bold text-indigo-600">🚗 Поеду сам</option>}
+                            {users.filter(u => u.role === 'podborshik').map(u => (
+                              <option key={u.id} value={u.id}>{u.name} {u.city ? `(${u.city})` : ''}</option>
+                            ))}
+                          </select>
+                        ) : (
+                          <div className="w-full p-3 mt-1 rounded-xl bg-indigo-100 text-indigo-800 font-medium">
+                            {users.find(u => u.id === editingRequest?.podborshikId)?.name || 'Вы'}
+                            <input type="hidden" name="podborshikId" value={editingRequest?.podborshikId || currentUser.id} />
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                    <div>
+                      <label className="text-xs font-bold text-indigo-900 ml-1">Чек (руб)</label>
+                      <input name="price" type="number" defaultValue={editingRequest?.price} required className="w-full p-3 mt-1 rounded-xl bg-white border border-indigo-200 focus:border-indigo-500 outline-none font-bold text-emerald-600" />
+                    </div>
+                    <div>
+                      <label className="text-xs font-bold text-indigo-900 ml-1">Примечание (для подборщика)</label>
+                      <textarea name="notes" defaultValue={editingRequest?.notes} className="w-full p-3 mt-1 rounded-xl bg-white border border-indigo-200 focus:border-indigo-500 outline-none min-h-[80px]" placeholder="Напишите комментарий..."></textarea>
+                    </div>
+                  </div>
+
+                </form>
+              </div>
+
+              <div className="p-4 bg-white border-t border-gray-100 sm:rounded-b-3xl flex gap-2">
+                {isManagement && editingRequest && (
+                  <div className={`relative ${isDeleteConfirmOpen ? 'flex-1' : 'w-14'}`}>
+                    {!isDeleteConfirmOpen ? (
+                      <button type="button" onClick={() => setIsDeleteConfirmOpen(true)} className="w-full h-full bg-red-50 text-red-500 hover:bg-red-100 rounded-2xl flex items-center justify-center transition-colors border border-red-100">
+                        <TrashIcon />
+                      </button>
+                    ) : (
+                      <div className="flex gap-2 h-full animate-slide-up">
+                        <button type="button" onClick={handleDeleteRequest} className="flex-1 bg-red-500 hover:bg-red-600 text-white text-sm font-bold rounded-2xl transition-colors">Точно?</button>
+                        <button type="button" onClick={() => setIsDeleteConfirmOpen(false)} className="flex-1 bg-slate-200 hover:bg-slate-300 text-slate-700 text-sm font-bold rounded-2xl transition-colors">Отмена</button>
+                      </div>
+                    )}
+                  </div>
+                )}
+                
+                <button type="submit" form="request-form" className={`flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 px-4 rounded-2xl shadow-lg active:scale-95 transition-all ${isDeleteConfirmOpen ? 'hidden' : 'block'}`}>
+                  Сохранить
+                </button>
+              </div>
+
+            </div>
+          </div>
+        )}
+        
+        <style dangerouslySetInnerHTML={{__html: `
+          @keyframes slide-up { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+          .animate-slide-up { animation: slide-up 0.3s ease-out forwards; }
+          .pb-safe { padding-bottom: env(safe-area-inset-bottom, 20px); }
+        `}} />
+      </div>
+    </div>
+  );
+}
